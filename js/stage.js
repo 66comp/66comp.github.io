@@ -148,7 +148,7 @@ const Stage = (() => {
     const tall = base - top; if (tall > 44 && !(painter && painter.bare)) { g.fillStyle = C().fg; g.fillRect(left, top, right - left, 4); }
     /* 鍵。先畫白鍵再畫黑鍵，黑的永遠在上面。y 是上緣，e 是下緣，兩邊各有自己的彈簧 */
     for (const pass of [0, 1]) for (const b of Object.values(bars)) {
-      const k = K[b.m]; if (+k.b !== pass || tall < 12) continue; if (b.wait > 0) { b.wait -= dt; continue; }
+      const k = K[b.m]; if (+k.b !== pass || tall < 44) continue; if (b.wait > 0) { b.wait -= dt; continue; }
       const h = barH(b.m); let ty = top - 12, te = b.on ? b.te : top - 12, ks = 130, c = 17;
       if (b.free) { const p = (k.c - left) / (right - left), hov = Math.exp(-(((k.c - mouse.x) / (u * 1.6)) ** 2)) * mouse.on; te = top + tall * ((k.b ? .4 : .5) + (still ? Math.sin(p * 7) : Math.sin(p * 6.2 - t * .8) + .4 * Math.sin(p * 13 + t * .55)) * .2) + hov * 44; ks = 34; c = 9; }
       else if (b.pressed) { te = base; ty = base - h; ks = 400; c = 27; }
@@ -163,7 +163,7 @@ const Stage = (() => {
     }
     /* 點 */
     for (let i = dots.length; i--;) {
-      const o = dots[i], k = K[o.m]; o.age += dt; if (!k || k.c == null || o.die && o.age > o.die) { dots.splice(i, 1); continue; }
+      const o = dots[i], k = K[o.m]; o.age += dt; if (!k || k.c == null || o.die && o.age > o.die) { dots.splice(i, 1); continue; } if (tall < 44) continue;
       const p = Math.min(1, o.age / .16), out = o.die ? Math.min(1, Math.max(0, (o.die - o.age) / .16)) : 1, pop = still ? 1 : p < 1 ? 1.15 * p * (2 - p) : 1 + .15 * Math.exp(-14 * (o.age - .16));
       circle(k.c, top + o.f * (base - top), o.r * pop * out, o.hollow, o.over ? over(k.b) : 0);
     }

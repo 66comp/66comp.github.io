@@ -344,5 +344,5 @@
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { S.layout(); view.resize ? view.resize() : view.enter(); fit($('#say .name')); S.measure(); }, 120); });
 
   S.touch = matchMedia('(pointer:coarse)').matches;
-  (document.fonts ? Promise.race([Promise.all(['900 40px Besley', 'italic 450 40px Besley', '600 20px Jost', '300 20px "Noto Sans TC"', '700 20px "Noto Sans TC"', '800 20px Accidental', '300 20px Accidental'].map(f => document.fonts.load(f, '和Left♯'))), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { $('.logo').innerHTML = Cover.logo(innerWidth < 700 ? 17 : 22); S.start(); route(); requestAnimationFrame(tick); document.documentElement.classList.add('ready'); });
+  (document.fonts ? Promise.race([Promise.all(['900 40px Besley', 'italic 450 40px Besley', '600 20px Jost', '300 20px "Noto Sans TC"', '700 20px "Noto Sans TC"', '800 20px Accidental', '300 20px Accidental'].map(f => document.fonts.load(f, '和Left♯'))), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => { $('.logo').insertAdjacentHTML('afterbegin', Cover.logo(innerWidth < 700 ? 17 : 22)); S.start(); route(); requestAnimationFrame(tick); document.documentElement.classList.add('ready'); });
 })();

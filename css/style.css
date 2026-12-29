@@ -29,7 +29,8 @@ button, a { font: inherit; letter-spacing: inherit; color: inherit; background: 
 
 /* 頁首：選單也是從上面垂下來的琴鍵 */
 header { position: relative; z-index: 3; height: var(--head); margin: 0 var(--edge); display: flex; align-items: flex-start; }
-.logo { flex: none; margin-top: 20px; color: var(--fg); } .logo svg { display: block; }
+/* 標語的基線對齊 logo 的基線 */
+.logo { flex: none; margin-top: 20px; color: var(--fg); display: flex; align-items: flex-end; gap: 18px; } .logo svg { display: block; flex: none; } .logo span { font: italic 450 21px/1 Besley; letter-spacing: 0; white-space: nowrap; margin-bottom: 9px; }
 nav { flex: none; width: 344px; margin-left: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 nav a { position: relative; height: 72px; text-align: center; line-height: 20px; }
 nav i { position: absolute; inset: 0 0 auto; height: 14px; background: var(--fg); transition: height .2s ease-out; }
@@ -126,15 +127,19 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
   .foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-top: 8px; } .foot .acts { flex-wrap: nowrap; } .foot .acts, .foot .prog, .foot .chips { margin: 0; } .foot .info { padding-bottom: 8px; } .start { align-items: center; } .start .info { padding: 0; } .chips ~ .prog { display: none; } .btn { min-height: 42px; }
   .k .cap { bottom: 26px; } .k .nt { bottom: 5px; } .k::after { bottom: 36px; width: min(72%, 32px); } .k.b .cap { bottom: 8px; } .k.b::after { bottom: 18px; width: min(84%, 28px); } .pick { min-height: 92px; }
 }
-@media (max-width: 999px) and (min-width: 700px) { .grid { grid-template-columns: 30px repeat(28, minmax(0, 1fr)); } .grid > span:not(.r) { writing-mode: vertical-rl; line-height: 1; justify-self: center; align-self: end; font-size: 12px; padding-bottom: 4px; } .grid { grid-template-rows: 52px repeat(12, minmax(0, 1fr)); } .tabs button { padding: 0 9px; min-width: 40px; } nav { width: 316px; } nav span { font-size: 15px; } #hint { left: 190px; } }
+@media (max-width: 999px) and (min-width: 700px) { .grid { grid-template-columns: 30px repeat(28, minmax(0, 1fr)); } .grid > span:not(.r) { writing-mode: vertical-rl; line-height: 1; justify-self: center; align-self: end; font-size: 12px; padding-bottom: 4px; } .grid { grid-template-rows: 52px repeat(12, minmax(0, 1fr)); } .tabs button { padding: 0 9px; min-width: 40px; } nav { width: 316px; } nav span { font-size: 15px; } .logo { gap: 14px; } .logo span { font-size: 18px; } }
+
+/* 視窗窄一點時，「提示」緊接在標語後面 */
+@media (max-width: 1199px) and (min-width: 700px) { #hint { position: static; flex: none; margin: 22px 0 0 22px; padding: 0; } }
+@media (max-width: 799px) and (min-width: 700px) { .logo span { font-size: 15px; } #hint { margin-left: 12px; } }
 
 /* 手機：上面是我說話，中間是舞台，下面是你的八個白鍵 */
 @media (max-width: 699px) {
   :root { --head: 96px; --kb: clamp(132px, 23vh, 190px); }
   body { font-size: 16px; line-height: 1.65; }
-  header { display: block; } .logo { position: absolute; left: 0; top: 51px; margin: 0; } nav { position: absolute; inset: 0 0 auto; width: auto; margin: 0; gap: 4px; }
+  header { display: block; } .logo { position: absolute; left: 0; top: 51px; margin: 0; gap: 11px; } .logo span { font-size: 16px; margin-bottom: 7px; } nav { position: absolute; inset: 0 0 auto; width: auto; margin: 0; gap: 4px; }
   nav a { height: 50px; } nav i { height: 8px; } nav span { font-size: 15px; inset: 16px 0 auto; } nav [aria-current] i, nav [aria-current]:hover i { height: 46px; } nav [aria-current] span { transform: translateY(2px); }
-  #hint { left: auto; right: 0; top: 50px; height: 44px; padding: 10px 0 0 16px; }
+  #hint { position: absolute; margin: 0; left: auto; right: 0; top: 50px; height: 44px; padding: 10px 0 0 16px; }
   #say { width: auto; right: var(--edge); }
   h2 { font-size: 24px; } .name { font-size: clamp(56px, 11vh, 88px); } .tabs button { min-width: 42px; padding: 0 12px; }
   .credit { display: none; } .credit.phone { display: block; font-size: 13px; } .run .long, #say.run h2, #say.run .en { display: none; } #say.walk h2 { display: block; font-size: 20px; }
