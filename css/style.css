@@ -1,0 +1,155 @@
+/* comp　Three notes and the night.
+   PRÆG · Display＋Data · R0
+   煤黑、象牙、銅霧、黃銅，平塗加上印刷的顆粒和缺墨。沒有陰影，沒有漸層。 */
+@font-face { font-family: Besley; src: url(fonts/Besley.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Besley; src: url(fonts/Besley-Italic.woff2) format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Jost; src: url(fonts/Jost.woff2) format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 107%; }
+@font-face { font-family: "Noto Sans TC"; src: url(fonts/NotoSansTC-Light.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Noto Sans TC"; src: url(fonts/NotoSansTC-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Noto Sans TC"; src: url(fonts/NotoSansTC-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+@font-face { font-family: Accidental; src: url(fonts/Accidental-Light.woff2) format("woff2"); font-weight: 100 500; unicode-range: U+266D, U+266F; }
+@font-face { font-family: Accidental; src: url(fonts/Accidental-Bold.woff2) format("woff2"); font-weight: 600 900; unicode-range: U+266D, U+266F; }
+
+:root { --coal: #1B1816; --ivory: #EADFC6; --patina: #9DB0A3; --lamp: #E8BC55; --edge: clamp(16px, 4.4vw, 64px); --kb: clamp(120px, 21vh, 190px); --head: 92px; }
+/* 底色由和弦決定：小＝煤黑　大＝銅霧　張力＝黃銅　sus＝象牙。數值跟 js/stage.js 的 PAL 一樣 */
+[data-g=m] { --ground: #1B1816; --fg: #EADFC6; --w: #EADFC6; --b: #9DB0A3; --disc: #E8BC55; --hot: #E8BC55; }
+[data-g=M] { --ground: #9DB0A3; --fg: #1B1816; --w: #F1E8D2; --b: #1B1816; --disc: #EADFC6; --hot: #EADFC6; }
+[data-g=T] { --ground: #DDA63A; --fg: #1B1816; --w: #F6EED9; --b: #1B1816; --disc: #EADFC6; --hot: #EADFC6; }
+[data-g=S] { --ground: #EADFC6; --fg: #1B1816; --w: #9DB0A3; --b: #1B1816; --disc: #9DB0A3; --hot: #9DB0A3; }
+
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--ground); color: var(--fg); transition: color .2s ease-out .15s; font: 400 17px/1.75 Jost, Accidental, "Noto Sans TC", sans-serif; letter-spacing: .02em; line-break: strict; text-autospace: normal; -webkit-tap-highlight-color: transparent; }
+button, a { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: none; cursor: pointer; border-radius: 0; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#grain { position: fixed; inset: 0; z-index: 9; pointer-events: none; background: url(../img/grain.png) 0 0/192px; }
+
+/* 頁首：選單也是從上面垂下來的琴鍵 */
+header { position: relative; z-index: 3; height: var(--head); margin: 0 var(--edge); display: flex; align-items: flex-start; }
+.logo { flex: none; margin-top: 20px; color: var(--fg); } .logo svg { display: block; }
+nav { flex: none; width: 344px; margin-left: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+nav a { position: relative; height: 72px; text-align: center; line-height: 20px; }
+nav i { position: absolute; inset: 0 0 auto; height: 14px; background: var(--fg); transition: height .2s ease-out; }
+nav span { position: absolute; inset: 24px 0 auto; font-size: 16px; font-weight: 700; letter-spacing: 0; transition: transform .2s ease-out; }
+nav a:hover i { height: 22px; } nav a:hover span { transform: translateY(6px); }
+nav [aria-current] i { height: 64px; } nav [aria-current] span { color: var(--ground); transform: translateY(8px); }
+nav [aria-current]:hover i { height: 64px; }
+#hint { position: absolute; left: calc(var(--split) - var(--edge) - 104px); top: 22px; height: 44px; line-height: 24px; font-weight: 700; font-size: 16px; } [data-view=home] #hint { visibility: hidden; }
+#hint::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid; vertical-align: -1px; }
+#hint[aria-pressed=true]::before { background: currentColor; }
+
+/* 開場。字和琴鍵畫在 canvas 上，這裡只有小字。位置由 cover.js 算好放進 --y、--gap、--legl、--legr */
+#cover { position: fixed; inset: 0 0 var(--kb); z-index: 2; pointer-events: none; transition: opacity .18s; } #cover[hidden] { display: none; } #cover.off { opacity: 0; } #cover a, #cover button { pointer-events: auto; }
+#cover .tag { position: absolute; left: var(--edge); top: calc(var(--y) + var(--gap)); font: italic 450 40px/1.2 Besley; letter-spacing: 0; white-space: nowrap; width: max-content; }
+#cover dl { position: absolute; left: var(--edge); top: calc(var(--y) + var(--gap) * 2.1 + 40px); max-width: var(--legl); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; font-size: 18px; line-height: 1.55; letter-spacing: 0; }
+dt { font-weight: 400; } dd { font-weight: 600; } dd small { font-size: 15px; font-weight: 400; margin-left: 12px; } dd a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+#cover .side { position: absolute; left: var(--legr); top: calc(var(--y) + var(--gap)); font-size: 18px; line-height: 1.55; font-weight: 500; letter-spacing: 0; } #cover .side .acts { margin-top: var(--gap); }
+.stack .side p { display: none; } #cover.stack .side { left: var(--edge); top: auto; bottom: 26px; }
+
+/* 左半邊：我說話的地方 */
+#say { position: fixed; z-index: 1; left: var(--edge); top: var(--head); width: min(var(--col, 40vw), 560px); }
+h1, h2 { font-weight: 300; text-wrap: balance; }
+h2 { font-size: clamp(28px, min(calc(var(--col) / 12.7), 5vh), 46px); line-height: 1.3; letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; }
+h2 + p { margin-top: .4em; }
+.en { font: italic 450 22px/1.3 Besley; letter-spacing: 0; margin-bottom: .1em; }
+#say p { max-width: 27em; text-wrap: pretty; }
+.name { display: block; width: max-content; font: 900 clamp(64px, min(11vw, 21vh), 190px)/1 Besley, Accidental, "Noto Sans TC"; letter-spacing: -.025em; white-space: nowrap; margin: clamp(4px, 1.4vh, 14px) 0 clamp(4px, 1.4vh, 14px) -.03em; padding-bottom: .08em; transition: font-weight .3s ease-out; -webkit-mask: var(--worn) 0 0/420px; mask: var(--worn) 0 0/420px; }
+.name small { font-size: .5em; letter-spacing: -.01em; margin-left: .04em; }
+.name b { font-weight: inherit; font-size: .92em; }
+.name:empty { display: none; }
+.info { font-weight: 700; min-height: 1.75em; }
+kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; min-width: 28px; height: 28px; text-align: center; border: 1.5px solid; margin-right: 5px; vertical-align: 1px; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(10px, 2vh, 20px); }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; line-height: 1.4; font-weight: 700; background: var(--fg); color: var(--ground); border: 1.5px solid var(--fg); transition: transform .12s ease-out, background .12s, color .12s; white-space: nowrap; }
+.btn:hover, .btn.line:hover { background: var(--hot); color: var(--coal); border-color: var(--hot); } .btn:active { transform: translateY(3px); }
+.btn.line { background: none; color: var(--fg); border-color: currentColor; } 
+.credit { max-width: none !important; font-size: 14px; line-height: 1.6; margin-top: clamp(10px, 2vh, 20px); }
+.credit.phone { display: none; }
+.credit a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 分頁和選項：按下的那個變成黑鍵 */
+.tabs { display: flex; flex-wrap: wrap; margin-bottom: clamp(10px, 2.4vh, 26px); }
+.tabs button { min-width: 46px; min-height: 44px; padding: 0 14px; font-weight: 700; line-height: 1.3; white-space: nowrap; border-block: 3px solid transparent; transition: background .12s, color .12s; }
+.tabs button:hover { border-bottom-color: var(--fg); }
+.tabs [aria-pressed=true], .tabs [aria-pressed=true]:hover { background: var(--fg); color: var(--ground); border-color: var(--fg); }
+.chips { margin: 0 0 0 -2px; }
+.prog { display: flex; gap: 4px; margin-top: clamp(8px, 1.8vh, 18px); height: 26px; align-items: flex-end; }
+.prog i { width: 9px; height: 9px; background: currentColor; transition: height .2s ease-out; } .prog i.done { height: 26px; } .prog i.now { border-radius: 50%; width: 13px; height: 13px; margin: 0 -1px; } .prog i.gap { margin-left: 10px; }
+
+.set { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: start; margin-top: clamp(2px, .8vh, 10px); }
+.set > span { line-height: 44px; font-weight: 300; }
+.set .tabs { margin: 0; } .set .tabs button { padding: 0 11px; min-width: 40px; }
+.pair { display: flex; flex-wrap: wrap; column-gap: 20px; } .pair .set + .set { grid-template-columns: 2.6em minmax(0, 1fr); } .start { margin-top: .6em; }
+.num { display: flex; align-items: center; } .num output { min-width: 62px; text-align: center; font-weight: 800; font-size: 20px; }
+.num button { width: 44px; height: 44px; font-weight: 800; font-size: 22px; line-height: 1; } .num button:hover { background: var(--fg); color: var(--ground); }
+
+/* 鍵盤 */
+#kb { position: fixed; z-index: 2; left: var(--edge); right: var(--edge); bottom: 0; height: var(--kb); touch-action: none; user-select: none; -webkit-user-select: none; }
+#mini { display: none; }
+.k { position: absolute; top: 0; display: block; }
+.k.w { height: 100%; background: #EFE6D0; border: 1.5px solid var(--coal); border-bottom: 0; color: var(--coal); }
+.k.b { height: 60%; background: var(--coal); color: var(--ivory); z-index: 1; }
+.k .cap, .k .nt { position: absolute; left: 0; right: 0; z-index: 1; text-align: center; letter-spacing: 0; transition: color .1s; }
+.k .cap { bottom: 36px; font: 700 17px/20px Jost, sans-serif; } .k .nt { bottom: 8px; font: 400 13px/16px Jost; }
+.k.b .cap { bottom: 12px; font-size: 15px; }
+/* 點：空心是「按這裡」，實心是「正在響」 */
+.k::after { content: ""; position: absolute; left: 50%; bottom: 46px; width: min(72%, 38px); aspect-ratio: 1; border-radius: 50%; background: var(--dot); border: 2.5px solid var(--dot); transform: translate(-50%, 50%) scale(0); transition: transform .12s ease-out, background .1s; }
+.k { --dot: var(--coal); } .k.b { --dot: var(--lamp); } .k.b::after { bottom: 22px; width: min(84%, 34px); }
+.k.want::after, .k.off::after { transform: translate(-50%, 50%); background: none; } .k.on::after { transform: translate(-50%, 50%); background: var(--dot); }
+.k.on .cap { color: var(--ivory); } .k.b.on .cap { color: var(--coal); }
+
+/* 觸控時不需要電腦按鍵的字，只留音名 */
+.touch #kb .k .nt { bottom: 18px; font-size: 16px; line-height: 20px; font-weight: 700; } .touch #kb .k.w::after { bottom: 28px; } .touch #kb .k.w.on .nt { color: var(--ivory); }
+
+/* 全部 336 個：直的是類型，橫的是根音 */
+#wide { position: fixed; z-index: 1; left: var(--edge); right: var(--edge); top: var(--head); bottom: calc(var(--kb) + 14px); display: flex; flex-direction: column; gap: 12px; }
+#wide[hidden], .btn[hidden] { display: none; }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 34px repeat(28, minmax(0, 1fr)); grid-template-rows: 26px repeat(12, minmax(0, 1fr)); }
+.grid span { font-size: 13px; font-weight: 700; line-height: 26px; letter-spacing: -.03em; white-space: nowrap; text-align: center; } .grid .r { text-align: left; font-size: 16px; align-self: center; line-height: 1; }
+.cell { position: relative; border-top: 1px solid var(--fg); border-left: 1px solid var(--fg); } .grid .g { border-left-width: 3px; }
+.cell svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .cell .w { fill: var(--w); } .cell .b { fill: var(--b); }
+.cell.done { background: var(--fg); border-color: var(--ground); } .cell.done rect { fill: var(--ground); }
+.cell:hover, .cell[aria-pressed=true] { outline: 3px solid var(--fg); outline-offset: -1px; z-index: 1; }
+.pick { flex: none; display: grid; grid-template-columns: calc(var(--split) - var(--edge) - 20px) minmax(0, 1fr); gap: 20px; align-items: end; min-height: 104px; }
+.pick .name { font-size: clamp(52px, min(6.4vw, 12vh), 96px); margin: 0 0 0 -.03em; padding-bottom: .06em; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; } .row b { font-weight: 800; } .row .deg { font-weight: 300; margin-right: 5px; }
+.roots, .kinds { display: none; }
+
+/* 矮的視窗（筆電、對話旁邊的面板）：進度和按鈕排成一列 */
+@media (max-height: 800px) and (min-width: 700px) {
+  :root { --kb: clamp(100px, 17vh, 132px); --head: 80px; } body { font-size: 16px; line-height: 1.6; }
+  nav a { height: 64px; } nav [aria-current] i, nav [aria-current]:hover i { height: 58px; } .tabs button { min-height: 40px; } .tabs { margin-bottom: 10px; } .set { margin-top: 0; } .set > span { line-height: 40px; } .num button { height: 40px; }
+  .en { font-size: 18px; } #cover dl, #cover .side { font-size: 16px; line-height: 1.45; } #cover dl { top: calc(var(--y) + var(--gap) * 1.6 + 34px); } #cover .side .acts { margin-top: 12px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-top: 8px; } .foot .acts { flex-wrap: nowrap; } .foot .acts, .foot .prog, .foot .chips { margin: 0; } .foot .info { padding-bottom: 8px; } .start { align-items: center; } .start .info { padding: 0; } .chips ~ .prog { display: none; } .btn { min-height: 42px; }
+  .k .cap { bottom: 26px; } .k .nt { bottom: 5px; } .k::after { bottom: 36px; width: min(72%, 32px); } .k.b .cap { bottom: 8px; } .k.b::after { bottom: 18px; width: min(84%, 28px); } .pick { min-height: 92px; }
+}
+@media (max-width: 999px) and (min-width: 700px) { .grid { grid-template-columns: 30px repeat(28, minmax(0, 1fr)); } .grid > span:not(.r) { writing-mode: vertical-rl; line-height: 1; justify-self: center; align-self: end; font-size: 12px; padding-bottom: 4px; } .grid { grid-template-rows: 52px repeat(12, minmax(0, 1fr)); } .tabs button { padding: 0 9px; min-width: 40px; } nav { width: 316px; } nav span { font-size: 15px; } #hint { left: 190px; } }
+
+/* 手機：上面是我說話，中間是舞台，下面是你的八個白鍵 */
+@media (max-width: 699px) {
+  :root { --head: 96px; --kb: clamp(132px, 23vh, 190px); }
+  body { font-size: 16px; line-height: 1.65; }
+  header { display: block; } .logo { position: absolute; left: 0; top: 51px; margin: 0; } nav { position: absolute; inset: 0 0 auto; width: auto; margin: 0; gap: 4px; }
+  nav a { height: 50px; } nav i { height: 8px; } nav span { font-size: 15px; inset: 16px 0 auto; } nav [aria-current] i, nav [aria-current]:hover i { height: 46px; } nav [aria-current] span { transform: translateY(2px); }
+  #hint { left: auto; right: 0; top: 50px; height: 44px; padding: 10px 0 0 16px; }
+  #say { width: auto; right: var(--edge); }
+  h2 { font-size: 24px; } .name { font-size: clamp(56px, 11vh, 88px); } .tabs button { min-width: 42px; padding: 0 12px; }
+  .credit { display: none; } .credit.phone { display: block; font-size: 13px; } .run .long, #say.run h2, #say.run .en { display: none; } #say.walk h2 { display: block; font-size: 20px; }
+  #cover { bottom: calc(var(--kb) + 46px); } #cover dl { font-size: 16px; line-height: 1.4; column-gap: 16px; top: calc(var(--y) + var(--gap) + 46px); } dd small { display: block; margin: 0; font-size: 14px; } .en { font-size: 18px; } #cover.stack .side { bottom: 6px; }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 2px; } .foot .acts, .foot .prog { margin: 0; flex-wrap: nowrap; } .foot .btn { padding: 0 14px; min-height: 44px; }
+  .chips ~ .prog { display: none; } .prog { gap: 3px; } .prog i { width: 6px; height: 6px; } .prog i.done { height: 22px; } .prog i.now { width: 10px; height: 10px; } .prog i.gap { margin-left: 5px; }
+  #mini { display: block; position: fixed; z-index: 2; left: var(--edge); right: var(--edge); bottom: calc(var(--kb) + 8px); height: 30px; } #mini .k.w { height: 100%; border-bottom: 1.5px solid var(--coal); } #mini .k::after { bottom: 7px; width: 9px; } #mini .k.b::after { bottom: 6px; width: 7px; }
+  .pair { column-gap: 0; } #say .pair .set { grid-template-columns: 3.4em minmax(0, 1fr); } #say .pair .set + .set { grid-template-columns: 2.4em minmax(0, 1fr); } .pair .num button { width: 40px; } .pair .num output { min-width: 44px; } .start { align-items: center; margin-top: 6px; }
+  .set { grid-template-columns: 3.4em minmax(0, 1fr); margin-top: 0; } .set .tabs button { padding: 0 9px; min-height: 42px; font-size: 15px; }
+  #say.scroll { max-height: calc(100% - var(--head) - var(--kb) - 46px); overflow-y: auto; }
+  #wide { bottom: calc(var(--kb) + 46px); gap: 8px; } .grid { display: none; }
+  .roots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); flex: none; } .roots button { height: 40px; font-weight: 800; font-size: 15px; } .roots [aria-pressed=true] { background: var(--fg); color: var(--ground); }
+  .kinds { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; } .kinds .cell { height: 62px; border: 1px solid var(--fg); margin: 0 -1px -1px 0; } .kinds .cell svg { height: 60%; } .kinds .cell em { position: absolute; left: 6px; bottom: 3px; font: 700 13px/18px Jost, Accidental, "Noto Sans TC"; } .kinds .done em { color: var(--ground); }
+  .pick { display: block; min-height: 0; } .pick .name { font-size: 52px; } .row { font-size: 15px; line-height: 1.5; gap: 0 14px; } .row .long { display: none; }
+}
+@media (max-width: 699px) and (max-height: 700px) { .long { display: none; } #cover dl { font-size: 15px; line-height: 1.3; } dd small { font-size: 13px; white-space: nowrap; } #cover dt:last-of-type, #cover dd:last-of-type { display: none; } }
+@media (max-height: 680px) and (min-width: 700px) { .en { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

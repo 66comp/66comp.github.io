@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-g="m">
+<head>
+<meta charset="utf-8">
+<title>Comp</title>
+<meta name="claude:search" content="Comp，練習和弦與即興伴奏的互動網站。用電腦鍵盤或觸控彈右手和弦，網站彈左手低音和節奏。有五個階段的課程、常見和弦進行的合奏、幫旋律配和弦，以及 336 個和弦的總表。爵士海報風格，粗襯線大字，煤黑、象牙、銅霧、黃銅四種底色隨和弦變換，琴鍵從上方落下。Jazz piano comping trainer, chord practice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Three notes and the night. 336 個和弦的即興伴奏練習。">
+<meta name="theme-color" content="#1B1816">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/worn.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#home" aria-label="Comp，回開場"></a>
+  <button id="hint" type="button" aria-pressed="true">提示</button>
+  <nav aria-label="主選單">
+    <a href="#home"><i></i><span>開場</span></a>
+    <a href="#lessons"><i></i><span>課程</span></a>
+    <a href="#play"><i></i><span>合奏</span></a>
+    <a href="#harmonise"><i></i><span>配和弦</span></a>
+    <a href="#all"><i></i><span>全部</span></a>
+  </nav>
+</header>
+
+<main>
+  <section id="cover" aria-label="開場" hidden>
+    <h1 class="sr">Comp</h1>
+    <p class="tag" lang="en">Three notes and the night.</p>
+    <dl lang="en">
+      <dt>Right hand</dt><dd>Captain</dd>
+      <dt>Left hand</dt><dd>Oyster</dd>
+      <dt>Piano</dt><dd><a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a><small>Alexander Holm, CC&nbsp;BY&nbsp;3.0</small></dd>
+      <dt>House</dt><dd>PRÆG</dd>
+    </dl>
+    <div class="side"><p lang="en">336 chords<br>Five left hands<br>No cover charge</p>
+      <div class="acts"><button class="btn" type="button" data-do="help">幫我按</button><a class="btn line" href="#lessons">開始課程</a></div></div>
+  </section>
+  <section id="say" aria-label="說明"></section>
+  <section id="wide" aria-label="全部和弦" hidden></section>
+</main>
+
+<div id="mini" aria-hidden="true"></div>
+<div id="kb" role="group" aria-label="鋼琴鍵盤。左半邊由網站彈，右半邊由你彈"></div>
+<div id="grain" aria-hidden="true"></div>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<noscript><p style="position:relative;padding:2rem">這個網站需要開啟 JavaScript 才能彈。</p></noscript>
+<script src="js/theory.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/app.js"></script>
+<script src="js/samples.js" async onload="Audio2.boot()"></script>
+</body>
+</html>
