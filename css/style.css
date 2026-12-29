@@ -45,8 +45,6 @@ nav [aria-current]:hover i { height: 64px; }
 /* 開場。字和琴鍵畫在 canvas 上，這裡只有小字。位置由 cover.js 算好放進 --y、--gap、--legl、--legr */
 #cover { position: fixed; inset: 0 0 var(--kb); z-index: 2; pointer-events: none; transition: opacity .18s; } #cover[hidden] { display: none; } #cover.off { opacity: 0; } #cover a, #cover button { pointer-events: auto; }
 #cover .tag { position: absolute; left: var(--edge); top: calc(var(--y) + var(--gap)); font: italic 450 40px/1.2 Besley; letter-spacing: 0; white-space: nowrap; width: max-content; }
-#cover dl { position: absolute; left: var(--edge); top: calc(var(--y) + var(--gap) * 2.1 + 40px); max-width: var(--legl); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 26px; font-size: 18px; line-height: 1.55; letter-spacing: 0; }
-dt { font-weight: 400; } dd { font-weight: 600; } dd small { font-size: 15px; font-weight: 400; margin-left: 12px; } dd a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 #cover .side { position: absolute; left: var(--legr); top: calc(var(--y) + var(--gap)); font-size: 18px; line-height: 1.55; font-weight: 500; letter-spacing: 0; } #cover .side .acts { margin-top: var(--gap); }
 .stack .side p { display: none; } #cover.stack .side { left: var(--edge); top: auto; bottom: 26px; }
 
@@ -68,7 +66,6 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
 .btn:hover, .btn.line:hover { background: var(--hot); color: var(--coal); border-color: var(--hot); } .btn:active { transform: translateY(3px); }
 .btn.line { background: none; color: var(--fg); border-color: currentColor; } 
 .credit { max-width: none !important; font-size: 14px; line-height: 1.6; margin-top: clamp(10px, 2vh, 20px); }
-.credit.phone { display: none; }
 .credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 分頁和選項：按下的那個變成黑鍵 */
@@ -83,6 +80,8 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
 .set { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: start; margin-top: clamp(2px, .8vh, 10px); }
 .set > span { line-height: 44px; font-weight: 300; }
 .set .tabs { margin: 0; } .set .tabs button { padding: 0 11px; min-width: 40px; }
+/* 設定太長時自己捲動，不會壓到鍵盤 */
+#say.scroll { max-height: calc(100% - var(--head) - var(--kb) - 10px); overflow-y: auto; }
 .pair { display: flex; flex-wrap: wrap; column-gap: 20px; } .pair .set + .set { grid-template-columns: 2.6em minmax(0, 1fr); } .start { margin-top: .6em; }
 .num { display: flex; align-items: center; } .num output { min-width: 62px; text-align: center; font-weight: 800; font-size: 20px; }
 .num button { width: 44px; height: 44px; font-weight: 800; font-size: 22px; line-height: 1; } .num button:hover { background: var(--fg); color: var(--ground); }
@@ -123,7 +122,7 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
 @media (max-height: 800px) and (min-width: 700px) {
   :root { --kb: clamp(100px, 17vh, 132px); --head: 80px; } body { font-size: 16px; line-height: 1.6; }
   nav a { height: 64px; } nav [aria-current] i, nav [aria-current]:hover i { height: 58px; } .tabs button { min-height: 40px; } .tabs { margin-bottom: 10px; } .set { margin-top: 0; } .set > span { line-height: 40px; } .num button { height: 40px; }
-  .en { font-size: 18px; } #cover dl, #cover .side { font-size: 16px; line-height: 1.45; } #cover dl { top: calc(var(--y) + var(--gap) * 1.6 + 34px); } #cover .side .acts { margin-top: 12px; }
+  .en { font-size: 18px; } #cover .side { font-size: 16px; line-height: 1.45; } #cover .side .acts { margin-top: 12px; }
   .foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-top: 8px; } .foot .acts { flex-wrap: nowrap; } .foot .acts, .foot .prog, .foot .chips { margin: 0; } .foot .info { padding-bottom: 8px; } .start { align-items: center; } .start .info { padding: 0; } .chips ~ .prog { display: none; } .btn { min-height: 42px; }
   .k .cap { bottom: 26px; } .k .nt { bottom: 5px; } .k::after { bottom: 36px; width: min(72%, 32px); } .k.b .cap { bottom: 8px; } .k.b::after { bottom: 18px; width: min(84%, 28px); } .pick { min-height: 92px; }
 }
@@ -142,8 +141,8 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
   #hint { position: absolute; margin: 0; left: auto; right: 0; top: 50px; height: 44px; padding: 10px 0 0 16px; }
   #say { width: auto; right: var(--edge); }
   h2 { font-size: 24px; } .name { font-size: clamp(56px, 11vh, 88px); } .tabs button { min-width: 42px; padding: 0 12px; }
-  .credit { display: none; } .credit.phone { display: block; font-size: 13px; } .run .long, #say.run h2, #say.run .en { display: none; } #say.walk h2 { display: block; font-size: 20px; }
-  #cover { bottom: calc(var(--kb) + 46px); } #cover dl { font-size: 16px; line-height: 1.4; column-gap: 16px; top: calc(var(--y) + var(--gap) + 46px); } dd small { display: block; margin: 0; font-size: 14px; } .en { font-size: 18px; } #cover.stack .side { bottom: 6px; }
+  .credit { font-size: 13px; } .run .long, #say.run h2, #say.run .en { display: none; } #say.walk h2 { display: block; font-size: 20px; }
+  #cover { bottom: calc(var(--kb) + 46px); } .en { font-size: 18px; } #cover.stack .side { bottom: 6px; }
   .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 2px; } .foot .acts, .foot .prog { margin: 0; flex-wrap: nowrap; } .foot .btn { padding: 0 14px; min-height: 44px; }
   .chips ~ .prog { display: none; } .prog { gap: 3px; } .prog i { width: 6px; height: 6px; } .prog i.done { height: 22px; } .prog i.now { width: 10px; height: 10px; } .prog i.gap { margin-left: 5px; }
   #mini { display: block; position: fixed; z-index: 2; left: var(--edge); right: var(--edge); bottom: calc(var(--kb) + 8px); height: 30px; } #mini .k.w { height: 100%; border-bottom: 1.5px solid var(--coal); } #mini .k::after { bottom: 7px; width: 9px; } #mini .k.b::after { bottom: 6px; width: 7px; }
@@ -155,6 +154,6 @@ kbd { font: 700 15px/26px Jost, Accidental, sans-serif; display: inline-block; m
   .kinds { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; } .kinds .cell { height: 62px; border: 1px solid var(--fg); margin: 0 -1px -1px 0; } .kinds .cell svg { height: 60%; } .kinds .cell em { position: absolute; left: 6px; bottom: 3px; font: 700 13px/18px Jost, Accidental, "Noto Sans TC"; } .kinds .done em { color: var(--ground); }
   .pick { display: block; min-height: 0; } .pick .name { font-size: 52px; } .row { font-size: 15px; line-height: 1.5; gap: 0 14px; } .row .long { display: none; }
 }
-@media (max-width: 699px) and (max-height: 700px) { .long { display: none; } #cover dl { font-size: 15px; line-height: 1.3; } dd small { font-size: 13px; white-space: nowrap; } #cover dt:last-of-type, #cover dd:last-of-type { display: none; } }
+@media (max-width: 699px) and (max-height: 700px) { .long, .scroll > .en, .scroll > h2 { display: none; } }
 @media (max-height: 680px) and (min-width: 700px) { .en { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

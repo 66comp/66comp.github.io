@@ -173,7 +173,7 @@
         <div class="pair"><div class="set"><span>調</span><div class="num"><button type="button" data-do="nudge" data-k="key" data-v="-1" aria-label="降半音">−</button><output>${T.ROOT_M[o.key]}</output><button type="button" data-do="nudge" data-k="key" data-v="1" aria-label="升半音">+</button></div></div>
           <div class="set"><span>速度</span><div class="num"><button type="button" data-do="nudge" data-k="bpm" data-v="-4" aria-label="慢一點">−</button><output>${o.bpm}</output><button type="button" data-do="nudge" data-k="bpm" data-v="4" aria-label="快一點">+</button></div></div></div>
         <div class="foot start"><p class="info">${T.PROG[o.prog].d.map(d => T.inKey(o.key, d, o.lvl).name).join('　')}</p>
-        <div class="acts"><button class="btn" data-do="start">開始</button></div></div><p class="credit phone">鋼琴音色 Salamander Grand Piano，Alexander Holm，CC&nbsp;BY&nbsp;3.0</p>`, 'scroll');
+        <div class="acts"><button class="btn" data-do="start">開始</button></div></div><p class="credit">鋼琴音色 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a>，Alexander&nbsp;Holm，<a href="https://creativecommons.org/licenses/by/3.0/">CC&nbsp;BY&nbsp;3.0</a>，有修改。</p>`, 'scroll');
     },
     set(v, k) { this.o[k] = v; this.menu(); }, nudge(v, k) { this.o[k] = k === 'key' ? (this.o.key + v + 12) % 12 : Math.min(120, Math.max(48, this.o.bpm + v)); this.menu(); },
     start() {

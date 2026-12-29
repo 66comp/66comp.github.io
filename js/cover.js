@@ -28,7 +28,7 @@ const Cover = (() => {
   const box = document.getElementById('cover'), IDLE = [.8, .44, .63]; let on = false, out = -1, L = {}, keys = [], beat = 0, jolt = 0;
   function geo() {
     const b = Stage.box, edge = parseFloat(getComputedStyle(document.querySelector('header')).marginLeft), head = document.querySelector('header').getBoundingClientRect().bottom, nav = document.querySelector('nav').getBoundingClientRect().left;
-    const s = Math.min((b.W - 2 * edge) / WIDE, b.small ? 1 : b.base * .285 / 1080, b.W > b.H * 1.15 ? (b.W - 2 * edge - 260) / 5196 : 1), X = edge - 50 * s, y = b.small ? head + (b.base - head) * (b.H < 700 ? .38 : .44) : b.base * .575, k3 = X + (AT.m + 1975) * s;
+    const s = Math.min((b.W - 2 * edge) / WIDE, b.small ? 1 : b.base * .31 / 1080, b.W > b.H * 1.15 ? (b.W - 2 * edge - 260) / 5196 : 1), X = edge - 50 * s, y = b.small ? head + (b.base - head) * (b.H < 700 ? .5 : .53) : b.base * .635, k3 = X + (AT.m + 1975) * s;
     L = { s, X, y, edge, top: b.small || k3 + 14 > nav ? head + (b.small ? 0 : 4) : 0, m: y - 1080 * s, base: b.base, gap: Math.max(6, 54 * s) };
     const legL = X + (AT.p + 225) * s, legR = X + (AT.p + 645) * s, side = b.W - edge - legR - 40;
     box.style.setProperty('--y', y + 'px'); box.style.setProperty('--gap', Math.max(22, 1080 * s * .2) + 'px'); box.style.setProperty('--legl', legL - edge - 18 + 'px'); box.style.setProperty('--legr', legR + 40 + 'px'); box.classList.toggle('stack', side < 215);

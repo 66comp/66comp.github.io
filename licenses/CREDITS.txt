@@ -1,0 +1,20 @@
+comp / PRÆG, 2026
+
+PIANO SAMPLES
+Salamander Grand Piano V3 by Alexander Holm
+Source:   https://archive.org/details/SalamanderGrandPianoV3
+License:  Creative Commons Attribution 3.0 (CC BY 3.0)
+          https://creativecommons.org/licenses/by/3.0/
+Changes:  trimmed, mixed to mono, compressed. File: js/samples.js
+No endorsement by the author is implied.
+
+FONTS (subset to the characters in use)
+Besley         SIL Open Font License 1.1   OFL-Besley.txt
+Jost           SIL Open Font License 1.1   OFL-Jost.txt
+Noto Sans TC   SIL Open Font License 1.1   OFL-NotoSansTC.txt
+Accidental     drawn for this site (sharp and flat signs)
+
+MELODIES (melody line only, no lyrics)
+Ah! vous dirai-je, maman    French traditional, 18th century
+Ode to Joy                  Ludwig van Beethoven, 1824
+Largo, Symphony No. 9       Antonin Dvorak, 1893
